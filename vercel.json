@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/launchdarkly-vs-statsig.html" }
+  ]
+}

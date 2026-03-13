@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LaunchDarkly vs. Statsig</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0a0a;
+  --surface:#141414;
+  --surface2:#1c1c1c;
+  --surface3:#242424;
+  --border:rgba(255,255,255,0.07);
+  --border2:rgba(255,255,255,0.12);
+  --purple:#7b5ff5;
+  --purple-lt:#9b82f7;
+  --purple-dk:#5a3fd4;
+  --pink:#e040fb;
+  --green:#3ecf8e;
+  --amber:#f59e0b;
+  --red:#f05252;
+  --text:#ffffff;
+  --text2:#9a9a9a;
+  --text3:#555;
+  --r:8px;
+  --rl:16px;
+  --rxl:24px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* ── NAV ── */
+nav{
+  position:sticky;top:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 56px;height:64px;
+  background:rgba(10,10,10,0.8);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-0.4px;text-decoration:none;color:var(--text)}
+.logo-mark{
+  width:30px;height:30px;border-radius:8px;
+  background:linear-gradient(135deg,var(--purple),var(--purple-dk));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 16px rgba(123,95,245,0.5);
+}
+.logo-mark svg{width:16px;height:16px}
+.nav-pills{display:flex;gap:8px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:9px 18px;border-radius:var(--r);
+  font-size:13px;font-weight:600;cursor:pointer;
+  transition:all 0.18s ease;text-decoration:none;border:none;
+  font-family:inherit;
+}
+.btn-primary{background:var(--purple);color:#fff;box-shadow:0 0 0 0 rgba(123,95,245,0)}
+.btn-primary:hover{background:var(--purple-lt);transform:translateY(-1px);box-shadow:0 4px 20px rgba(123,95,245,0.4)}
+.btn-outline{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-outline:hover{color:var(--text);border-color:rgba(255,255,255,0.3);background:rgba(255,255,255,0.04)}
+.btn-lg{padding:12px 24px;font-size:14px;border-radius:10px}
+
+/* ── HERO ── */
+.hero{
+  position:relative;text-align:center;
+  padding:120px 56px 96px;
+  overflow:hidden;
+}
+.hero-canvas{
+  position:absolute;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 20%,rgba(123,95,245,0.22) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 50% at 75% 60%,rgba(224,64,251,0.14) 0%,transparent 55%),
+    radial-gradient(ellipse 40% 40% at 50% 90%,rgba(123,95,245,0.1) 0%,transparent 60%);
+  animation:glowShift 8s ease-in-out infinite alternate;
+}
+@keyframes glowShift{
+  0%{opacity:0.8;transform:scale(1)}
+  100%{opacity:1;transform:scale(1.04)}
+}
+.hero>*{position:relative;z-index:1}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(123,95,245,0.1);
+  border:1px solid rgba(123,95,245,0.28);
+  border-radius:100px;padding:5px 14px 5px 8px;
+  font-size:12px;font-weight:600;color:var(--purple-lt);
+  letter-spacing:0.4px;text-transform:uppercase;margin-bottom:32px;
+}
+.pill-dot{
+  width:20px;height:20px;border-radius:50%;
+  background:rgba(123,95,245,0.2);
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+}
+.hero h1{
+  font-size:clamp(44px,5.5vw,72px);
+  font-weight:900;line-height:1.05;letter-spacing:-2.5px;
+  margin-bottom:28px;
+}
+.hero h1 em{
+  font-style:normal;
+  background:linear-gradient(135deg,#c4b0ff 0%,var(--purple-lt) 40%,var(--pink) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.hero-sub{
+  font-size:18px;color:var(--text2);max-width:520px;
+  margin:0 auto 44px;line-height:1.65;font-weight:400;
+}
+.hero-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ── RISK BANNER ── */
+.risk{
+  margin:0 56px 72px;
+  background:rgba(240,82,82,0.06);
+  border:1px solid rgba(240,82,82,0.2);
+  border-radius:var(--rl);padding:22px 28px;
+  display:flex;align-items:flex-start;gap:18px;
+  animation:pulseBorder 3s ease-in-out infinite;
+}
+@keyframes pulseBorder{
+  0%,100%{border-color:rgba(240,82,82,0.2)}
+  50%{border-color:rgba(240,82,82,0.45)}
+}
+.risk-dot{
+  flex-shrink:0;width:38px;height:38px;border-radius:50%;
+  background:rgba(240,82,82,0.12);
+  display:flex;align-items:center;justify-content:center;font-size:17px;
+  margin-top:1px;
+}
+.risk h3{font-size:14px;font-weight:700;color:#f47070;margin-bottom:5px}
+.risk p{font-size:13px;color:var(--text2);line-height:1.55}
+.risk strong{color:var(--text);font-weight:600}
+
+/* ── STATS STRIP ── */
+.stats{
+  display:grid;grid-template-columns:repeat(5,1fr);
+  margin:0 56px 80px;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--rl);overflow:hidden;
+}
+.stat{
+  padding:28px 20px;text-align:center;
+  border-right:1px solid var(--border);position:relative;
+}
+.stat::before{
+  content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:60%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(123,95,245,0.5),transparent);
+}
+.stat:last-child{border-right:none}
+.stat-n{
+  font-size:30px;font-weight:800;letter-spacing:-1.5px;
+  background:linear-gradient(135deg,var(--purple-lt),var(--pink));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  display:block;line-height:1;margin-bottom:8px;
+}
+.stat-l{font-size:12px;color:var(--text2);font-weight:500;line-height:1.4}
+
+/* ── SCORECARD ── */
+.scorecard{
+  margin:0 56px 72px;
+  display:grid;grid-template-columns:1fr auto 1fr;
+  align-items:center;gap:0;
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--rxl);overflow:hidden;
+}
+.score-side{
+  padding:40px 48px;
+}
+.score-side.ld{
+  background:linear-gradient(135deg,rgba(123,95,245,0.08) 0%,transparent 70%);
+  border-right:1px solid var(--border);
+}
+.score-side.rival{
+  border-left:1px solid var(--border);
+  opacity:0.75;
+}
+.score-brand{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px}
+.score-brand.ld-brand{color:var(--purple-lt)}
+.score-big{font-size:64px;font-weight:900;letter-spacing:-3px;line-height:1}
+.score-big.ld-score{
+  background:linear-gradient(135deg,#c4b0ff,var(--purple-lt));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.score-big.rival-score{color:var(--text3)}
+.score-sub{font-size:13px;color:var(--text2);margin-top:8px}
+.score-wins{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px}
+.score-tag{
+  font-size:11px;font-weight:600;padding:4px 10px;border-radius:4px;
+  background:rgba(123,95,245,0.12);border:1px solid rgba(123,95,245,0.2);
+  color:var(--purple-lt);
+}
+.score-tag.gray{background:rgba(255,255,255,0.04);border-color:var(--border);color:var(--text3)}
+.score-vs{
+  padding:0 32px;text-align:center;
+}
+.vs-text{font-size:12px;font-weight:700;color:var(--text3);letter-spacing:2px;text-transform:uppercase}
+
+/* ── SECTION ── */
+.section{padding:0 56px 88px}
+.section-eyebrow{
+  font-size:11px;font-weight:700;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--purple-lt);margin-bottom:14px;
+}
+.section-h{
+  font-size:clamp(30px,3vw,42px);font-weight:800;
+  letter-spacing:-1.2px;line-height:1.12;margin-bottom:16px;
+}
+.section-p{
+  font-size:16px;color:var(--text2);max-width:500px;
+  line-height:1.65;margin-bottom:52px;
+}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;gap:2px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:10px;padding:4px;
+  margin-bottom:28px;width:fit-content;
+}
+.tab{
+  padding:8px 20px;border-radius:8px;
+  font-size:13px;font-weight:600;cursor:pointer;
+  color:var(--text2);border:none;background:transparent;
+  transition:all 0.18s ease;font-family:inherit;
+}
+.tab.active{background:var(--purple);color:#fff;box-shadow:0 2px 12px rgba(123,95,245,0.4)}
+.tab:hover:not(.active){color:var(--text);background:rgba(255,255,255,0.04)}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeIn 0.2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TABLE ── */
+.ct{
+  width:100%;border-collapse:separate;border-spacing:0;
+  border-radius:var(--rl);overflow:hidden;
+  border:1px solid var(--border);
+}
+.ct thead tr{background:var(--surface2)}
+.ct th{
+  padding:16px 24px;text-align:left;
+  font-size:12px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+}
+.ct th:first-child{color:var(--text2);font-weight:500;text-transform:none;font-size:13px;letter-spacing:0}
+.ct th.th-ld{
+  color:var(--purple-lt);
+  background:rgba(123,95,245,0.06);
+  border-left:1px solid rgba(123,95,245,0.15);
+}
+.ct th.th-rival{color:var(--text3)}
+.ct td{
+  padding:15px 24px;font-size:13.5px;
+  border-bottom:1px solid var(--border);
+  vertical-align:middle;background:var(--surface);
+}
+.ct td.td-ld{
+  background:rgba(123,95,245,0.04);
+  border-left:1px solid rgba(123,95,245,0.1);
+}
+.ct tr:last-child td{border-bottom:none}
+.ct tr:hover td{background:rgba(255,255,255,0.025)}
+.ct tr:hover td.td-ld{background:rgba(123,95,245,0.07)}
+.ct td:first-child{color:var(--text2);font-weight:500}
+.ico-yes{color:var(--green)}
+.ico-no{color:var(--text3)}
+.ico-warn{color:var(--amber)}
+.win-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.2);
+  color:var(--green);border-radius:4px;
+  font-size:10px;font-weight:700;padding:2px 7px;
+  letter-spacing:0.5px;text-transform:uppercase;margin-left:8px;
+}
+
+/* ── DEMO ── */
+.demo-wrap{
+  display:grid;grid-template-columns:1fr 1fr;gap:24px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rxl);padding:44px;
+  position:relative;overflow:hidden;
+}
+.demo-wrap::before{
+  content:'';position:absolute;top:-100px;right:-100px;
+  width:400px;height:400px;border-radius:50%;
+  background:radial-gradient(circle,rgba(123,95,245,0.1) 0%,transparent 70%);
+  pointer-events:none;
+}
+.demo-left{display:flex;flex-direction:column;justify-content:center}
+.demo-left h3{font-size:24px;font-weight:800;letter-spacing:-0.7px;margin-bottom:12px;line-height:1.2}
+.demo-left p{font-size:14px;color:var(--text2);line-height:1.65;margin-bottom:20px}
+.demo-hint{
+  font-size:12px;color:var(--text3);
+  display:flex;align-items:center;gap:6px;
+}
+.demo-hint::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--purple);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(0.8)}}
+.demo-panel{
+  background:var(--surface2);border-radius:14px;
+  border:1px solid var(--border2);overflow:hidden;
+}
+.demo-panel-header{
+  padding:12px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:8px;
+}
+.demo-panel-title{font-size:12px;font-weight:600;color:var(--text2)}
+.demo-env{
+  font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;
+  padding:2px 8px;border-radius:4px;
+  background:rgba(240,82,82,0.12);color:#f47070;border:1px solid rgba(240,82,82,0.2);
+}
+.flag-rows{padding:8px 0}
+.flag-row{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:10px 16px;transition:background 0.15s ease;cursor:default;
+}
+.flag-row:hover{background:rgba(255,255,255,0.03)}
+.flag-info{flex:1}
+.flag-name{font-size:13px;font-weight:500;color:var(--text);font-family:'Courier New',monospace}
+.flag-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.flag-controls{display:flex;align-items:center;gap:10px}
+.flag-pct{font-size:11px;color:var(--text2);min-width:32px;text-align:right}
+.tog{
+  width:42px;height:23px;border-radius:100px;
+  cursor:pointer;position:relative;transition:background 0.22s ease;flex-shrink:0;
+  border:none;outline:none;
+}
+.tog.on{background:var(--purple);box-shadow:0 0 8px rgba(123,95,245,0.5)}
+.tog.off{background:var(--surface3);border:1px solid var(--border2)}
+.tog-knob{
+  position:absolute;top:2.5px;
+  width:18px;height:18px;border-radius:50%;background:#fff;
+  transition:left 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow:0 1px 4px rgba(0,0,0,0.5);
+}
+.tog.on .tog-knob{left:21px}
+.tog.off .tog-knob{left:2px}
+.flag-status{
+  font-size:11px;padding:3px 10px;border-radius:4px;
+  font-weight:600;transition:all 0.2s ease;min-width:72px;text-align:center;
+}
+.flag-status.live{background:rgba(62,207,142,0.1);color:var(--green);border:1px solid rgba(62,207,142,0.2)}
+.flag-status.off{background:rgba(240,82,82,0.1);color:#f47070;border:1px solid rgba(240,82,82,0.2)}
+.activity-log{
+  border-top:1px solid var(--border);
+  padding:10px 16px;max-height:80px;overflow:hidden;
+}
+.log-line{
+  font-size:11px;color:var(--text2);padding:3px 0;
+  display:flex;gap:8px;align-items:center;
+  animation:slideIn 0.3s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.log-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.log-dot.green{background:var(--green)}
+.log-dot.red{background:var(--red)}
+.log-dot.purple{background:var(--purple)}
+.log-time{color:var(--text3);font-family:monospace}
+
+/* ── WHY CARDS ── */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.why-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rxl);padding:32px;
+  transition:all 0.2s ease;position:relative;overflow:hidden;
+}
+.why-card::after{
+  content:'';position:absolute;inset:0;border-radius:var(--rxl);
+  background:linear-gradient(135deg,rgba(123,95,245,0.06) 0%,transparent 60%);
+  opacity:0;transition:opacity 0.2s ease;pointer-events:none;
+}
+.why-card:hover{border-color:rgba(123,95,245,0.35);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,0,0,0.3)}
+.why-card:hover::after{opacity:1}
+.why-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:rgba(123,95,245,0.12);
+  border:1px solid rgba(123,95,245,0.2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;margin-bottom:20px;
+}
+.why-card h3{font-size:16px;font-weight:700;margin-bottom:10px;letter-spacing:-0.2px}
+.why-card p{font-size:13.5px;color:var(--text2);line-height:1.65}
+
+/* ── CTA ── */
+.cta-wrap{
+  margin:0 56px 88px;
+  border-radius:var(--rxl);padding:72px 64px;
+  text-align:center;position:relative;overflow:hidden;
+  background:var(--surface);
+  border:1px solid rgba(123,95,245,0.2);
+}
+.cta-wrap::before{
+  content:'';position:absolute;inset:-1px;border-radius:var(--rxl);
+  background:linear-gradient(135deg,rgba(123,95,245,0.15),rgba(224,64,251,0.08),transparent 60%);
+  z-index:0;pointer-events:none;
+}
+.cta-glow-l{
+  position:absolute;top:-60px;left:-60px;
+  width:400px;height:400px;
+  background:radial-gradient(circle,rgba(123,95,245,0.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-glow-r{
+  position:absolute;bottom:-60px;right:-60px;
+  width:350px;height:350px;
+  background:radial-gradient(circle,rgba(224,64,251,0.12) 0%,transparent 70%);
+  pointer-events:none;
+}
+.cta-wrap>*:not(.cta-glow-l):not(.cta-glow-r){position:relative;z-index:1}
+.cta-wrap h2{font-size:40px;font-weight:900;letter-spacing:-1.5px;margin-bottom:16px;line-height:1.1}
+.cta-wrap p{font-size:16px;color:var(--text2);margin-bottom:36px;max-width:480px;margin-left:auto;margin-right:auto}
+.cta-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.cta-logos{
+  display:flex;align-items:center;justify-content:center;gap:24px;
+  margin-top:36px;padding-top:28px;border-top:1px solid var(--border);
+}
+.cta-logos span{font-size:12px;color:var(--text3);font-weight:500}
+.logo-pill{
+  font-size:12px;font-weight:600;color:var(--text2);
+  background:var(--surface2);border:1px solid var(--border);
+  padding:5px 14px;border-radius:100px;
+}
+
+/* ── FOOTER ── */
+footer{
+  border-top:1px solid var(--border);padding:24px 56px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+footer p{font-size:12px;color:var(--text3)}
+
+/* ── REVEAL ANIMATIONS ── */
+.reveal{opacity:0;transform:translateY(22px);transition:opacity 0.55s ease,transform 0.55s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:0.08s}
+.reveal-delay-2{transition-delay:0.16s}
+.reveal-delay-3{transition-delay:0.24s}
+.reveal-delay-4{transition-delay:0.32s}
+
+@media(max-width:960px){
+  nav,.hero,.section,.stats,.risk,.scorecard,.cta-wrap,footer{padding-left:24px;padding-right:24px;margin-left:0;margin-right:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .why-grid{grid-template-columns:1fr}
+  .demo-wrap{grid-template-columns:1fr}
+  .scorecard{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+  .score-side.ld,.score-side.rival{border:none;border-bottom:1px solid var(--border)}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M3 3h4v6l5-3v3l-9 5V3z" fill="white"/></svg>
+    </div>
+    LaunchDarkly
+  </a>
+  <div class="nav-pills">
+    <a href="#compare" class="btn btn-outline">See comparison</a>
+    <a href="#" class="btn btn-primary">Get a demo</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-canvas"></div>
+  <div class="hero-pill"><span class="pill-dot">⚔</span>Head-to-Head · 2026</div>
+  <h1>LaunchDarkly vs.<br><em>Statsig</em></h1>
+  <p class="hero-sub">Enterprise control. Proven at scale. No acquisition uncertainty. Here's why production teams choose LaunchDarkly.</p>
+  <div class="hero-actions">
+    <a href="#" class="btn btn-primary btn-lg">Start building free</a>
+    <a href="#compare" class="btn btn-outline btn-lg">See the breakdown ↓</a>
+  </div>
+</div>
+
+<!-- RISK BANNER -->
+<div class="risk reveal">
+  <div class="risk-dot">⚠️</div>
+  <div>
+    <h3>Statsig was acquired by OpenAI for $1.1B — September 2025.</h3>
+    <p>Statsig's founder is now OpenAI's CTO of Applications. <strong>The roadmap question is real:</strong> will future development serve your team — or OpenAI's internal needs? LaunchDarkly is independent. Built entirely around yours.</p>
+  </div>
+</div>
+
+<!-- STATS STRIP -->
+<div class="stats reveal reveal-delay-1">
+  <div class="stat">
+    <span class="stat-n" data-target="45" data-suffix="T+">0</span>
+    <div class="stat-l">Flag evaluations per day</div>
+  </div>
+  <div class="stat">
+    <span class="stat-n" data-target="99.99" data-suffix="%" data-decimal="true">0</span>
+    <div class="stat-l">Uptime SLA</div>
+  </div>
+  <div class="stat">
+    <span class="stat-n">&lt;200ms</span>
+    <div class="stat-l">Flag changes worldwide</div>
+  </div>
+  <div class="stat">
+    <span class="stat-n" data-target="10" data-suffix="+">0</span>
+    <div class="stat-l">Years in production</div>
+  </div>
+  <div class="stat">
+    <span class="stat-n" data-target="100" data-suffix="+">0</span>
+    <div class="stat-l">Points of presence</div>
+  </div>
+</div>
+
+<!-- SCORECARD -->
+<div class="scorecard reveal" id="compare">
+  <div class="score-side ld">
+    <div class="score-brand ld-brand">LaunchDarkly</div>
+    <div class="score-big ld-score">16</div>
+    <div class="score-sub">category wins</div>
+    <div class="score-wins">
+      <span class="score-tag">Governance</span>
+      <span class="score-tag">Reliability</span>
+      <span class="score-tag">Self-hosted</span>
+      <span class="score-tag">Deployment</span>
+      <span class="score-tag">Roadmap</span>
+      <span class="score-tag">Tenure</span>
+    </div>
+  </div>
+  <div class="score-vs">
+    <div class="vs-text">vs</div>
+  </div>
+  <div class="score-side rival">
+    <div class="score-brand">Statsig</div>
+    <div class="score-big rival-score">4</div>
+    <div class="score-sub">category wins</div>
+    <div class="score-wins">
+      <span class="score-tag gray">Stats engine</span>
+      <span class="score-tag gray">Native analytics</span>
+      <span class="score-tag gray">Warehouse-native</span>
+    </div>
+  </div>
+</div>
+
+<!-- COMPARISON TABLES -->
+<div class="section">
+  <div class="section-eyebrow reveal">Feature Breakdown</div>
+  <h2 class="section-h reveal">Built for enterprise.<br>Not bolted on.</h2>
+  <p class="section-p reveal">The categories that matter when you're choosing a platform your team will rely on in production.</p>
+
+  <div class="tabs reveal">
+    <button class="tab active" onclick="switchTab(event,'gov')">Governance</button>
+    <button class="tab" onclick="switchTab(event,'rel')">Reliability</button>
+    <button class="tab" onclick="switchTab(event,'exp')">Experimentation</button>
+    <button class="tab" onclick="switchTab(event,'dep')">Deployment</button>
+  </div>
+
+  <div class="tab-panel active" id="tab-gov">
+    <table class="ct">
+      <thead><tr><th>Capability</th><th class="th-ld">LaunchDarkly</th><th class="th-rival">Statsig</th></tr></thead>
+      <tbody>
+        <tr><td>Role-based access control (RBAC)</td><td class="td-ld"><span class="ico-yes">✓</span> Mature, granular <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Basic controls</td></tr>
+        <tr><td>Approval workflows</td><td class="td-ld"><span class="ico-yes">✓</span> Multi-stage, built-in <span class="win-badge">LD wins</span></td><td><span class="ico-no">—</span> Not available</td></tr>
+        <tr><td>Full audit logs</td><td class="td-ld"><span class="ico-yes">✓</span> Complete change history <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Limited</td></tr>
+        <tr><td>Self-hosted / on-prem</td><td class="td-ld"><span class="ico-yes">✓</span> FinTech, healthcare, gov <span class="win-badge">LD wins</span></td><td><span class="ico-no">—</span> Cloud-only</td></tr>
+        <tr><td>SOC 2 Type II</td><td class="td-ld"><span class="ico-yes">✓</span> Certified</td><td><span class="ico-yes">✓</span> Certified</td></tr>
+        <tr><td>Independent roadmap</td><td class="td-ld"><span class="ico-yes">✓</span> Fully independent <span class="win-badge">LD wins</span></td><td><span class="ico-no">—</span> OpenAI-owned since 2025</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-rel">
+    <table class="ct">
+      <thead><tr><th>Capability</th><th class="th-ld">LaunchDarkly</th><th class="th-rival">Statsig</th></tr></thead>
+      <tbody>
+        <tr><td>Uptime SLA</td><td class="td-ld"><span class="ico-yes">✓</span> 99.99% <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> 99.9%</td></tr>
+        <tr><td>Global edge delivery</td><td class="td-ld"><span class="ico-yes">✓</span> 100+ PoPs, &lt;200ms worldwide <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Fewer regions</td></tr>
+        <tr><td>Auto-rollback on breach</td><td class="td-ld"><span class="ico-yes">✓</span> Guarded Releases, built-in <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Manual intervention</td></tr>
+        <tr><td>Instant kill switch</td><td class="td-ld"><span class="ico-yes">✓</span> Core capability</td><td><span class="ico-yes">✓</span> Core capability</td></tr>
+        <tr><td>Vendor independence</td><td class="td-ld"><span class="ico-yes">✓</span> Fully independent <span class="win-badge">LD wins</span></td><td><span class="ico-no">—</span> Owned by OpenAI</td></tr>
+        <tr><td>Production-hardened tenure</td><td class="td-ld"><span class="ico-yes">✓</span> 10+ yrs · 45T evals/day <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Founded 2020</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-exp">
+    <table class="ct">
+      <thead><tr><th>Capability</th><th class="th-ld">LaunchDarkly</th><th class="th-rival">Statsig</th></tr></thead>
+      <tbody>
+        <tr><td>A/B and multivariate testing</td><td class="td-ld"><span class="ico-yes">✓</span> Full-stack, server + client</td><td><span class="ico-yes">✓</span> Full-stack</td></tr>
+        <tr><td>Statistical rigor (CUPED, sequential)</td><td class="td-ld"><span class="ico-warn">~</span> Core methods</td><td><span class="ico-yes">✓</span> Deeper stats engine <span style="font-size:10px;color:var(--text3);margin-left:6px">Statsig wins</span></td></tr>
+        <tr><td>Native integrated analytics</td><td class="td-ld"><span class="ico-warn">~</span> Integrates with your stack</td><td><span class="ico-yes">✓</span> Built-in <span style="font-size:10px;color:var(--text3);margin-left:6px">Statsig wins</span></td></tr>
+        <tr><td>Experiment tied to flag workflow</td><td class="td-ld"><span class="ico-yes">✓</span> Fully integrated <span class="win-badge">LD wins</span></td><td><span class="ico-yes">✓</span> Integrated</td></tr>
+        <tr><td>Non-technical users can experiment</td><td class="td-ld"><span class="ico-yes">✓</span> PM-accessible UI <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> More dev-centric</td></tr>
+        <tr><td>Warehouse-native experiments</td><td class="td-ld"><span class="ico-warn">~</span> Via integrations</td><td><span class="ico-yes">✓</span> Native <span style="font-size:10px;color:var(--text3);margin-left:6px">Statsig wins</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tab-panel" id="tab-dep">
+    <table class="ct">
+      <thead><tr><th>Capability</th><th class="th-ld">LaunchDarkly</th><th class="th-rival">Statsig</th></tr></thead>
+      <tbody>
+        <tr><td>Progressive / % rollouts</td><td class="td-ld"><span class="ico-yes">✓</span> Core capability</td><td><span class="ico-yes">✓</span> Core capability</td></tr>
+        <tr><td>Canary + ring deployments</td><td class="td-ld"><span class="ico-yes">✓</span> Guarded Releases <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Basic support</td></tr>
+        <tr><td>Trunk-based development</td><td class="td-ld"><span class="ico-yes">✓</span> Built for it</td><td><span class="ico-yes">✓</span> Supported</td></tr>
+        <tr><td>Mobile SDK</td><td class="td-ld"><span class="ico-yes">✓</span> iOS, Android, React Native <span class="win-badge">LD wins</span></td><td><span class="ico-yes">✓</span> iOS, Android</td></tr>
+        <tr><td>Entitlement management</td><td class="td-ld"><span class="ico-yes">✓</span> Non-engineers can manage <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Dev-dependent</td></tr>
+        <tr><td>CI/CD ecosystem depth</td><td class="td-ld"><span class="ico-yes">✓</span> Deep, 10+ years of integrations <span class="win-badge">LD wins</span></td><td><span class="ico-warn">~</span> Growing</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- LIVE DEMO -->
+<div class="section">
+  <div class="section-eyebrow reveal">Interactive Demo</div>
+  <h2 class="section-h reveal">Control is one toggle away.</h2>
+  <p class="section-p reveal">No redeploy. No incident bridge. No 2am pages. Flip a flag, limit blast radius, stay in control.</p>
+
+  <div class="demo-wrap reveal">
+    <div class="demo-left">
+      <h3>Kill a feature in production. Instantly.</h3>
+      <p>When something breaks, you don't wait for a deploy pipeline. Toggle a flag — feature off, blast radius contained, incident resolved. No engineer on-call required.</p>
+      <div class="demo-hint">Toggle the flags to see it in action</div>
+    </div>
+    <div class="demo-panel">
+      <div class="demo-panel-header">
+        <div class="demo-panel-title">Feature Flags</div>
+        <div class="demo-env">Production</div>
+      </div>
+      <div class="flag-rows">
+        <div class="flag-row">
+          <div class="flag-info">
+            <div class="flag-name">new-checkout-flow</div>
+            <div class="flag-meta">25% rollout · 3 targeting rules</div>
+          </div>
+          <div class="flag-controls">
+            <span class="flag-pct" id="pct-1">25%</span>
+            <span class="flag-status live" id="st-1">Live</span>
+            <button class="tog on" id="tog-1" onclick="toggle(1)"><div class="tog-knob"></div></button>
+          </div>
+        </div>
+        <div class="flag-row">
+          <div class="flag-info">
+            <div class="flag-name">ai-recommendations</div>
+            <div class="flag-meta">100% rollout · All users</div>
+          </div>
+          <div class="flag-controls">
+            <span class="flag-pct" id="pct-2">100%</span>
+            <span class="flag-status live" id="st-2">Live</span>
+            <button class="tog on" id="tog-2" onclick="toggle(2)"><div class="tog-knob"></div></button>
+          </div>
+        </div>
+        <div class="flag-row">
+          <div class="flag-info">
+            <div class="flag-name">legacy-payment-v2</div>
+            <div class="flag-meta">Deprecated · Staged for removal</div>
+          </div>
+          <div class="flag-controls">
+            <span class="flag-pct" id="pct-3">0%</span>
+            <span class="flag-status off" id="st-3">Off</span>
+            <button class="tog off" id="tog-3" onclick="toggle(3)"><div class="tog-knob"></div></button>
+          </div>
+        </div>
+      </div>
+      <div class="activity-log" id="log">
+        <div class="log-line">
+          <div class="log-dot purple"></div>
+          <span class="log-time">now</span>
+          <span>Flags loaded · 3 active rules</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY LD -->
+<div class="section">
+  <div class="section-eyebrow reveal">Why LaunchDarkly</div>
+  <h2 class="section-h reveal">What you can't afford<br>to get wrong.</h2>
+  <p class="section-p reveal">Three gaps that show up when it matters — at enterprise scale, in regulated industries, and after an acquisition.</p>
+
+  <div class="why-grid">
+    <div class="why-card reveal">
+      <div class="why-icon">🏛️</div>
+      <h3>Governance that scales</h3>
+      <p>RBAC, approval workflows, and full audit trails — built for teams where access control and change management aren't optional. Statsig's governance tooling is still maturing.</p>
+    </div>
+    <div class="why-card reveal reveal-delay-1">
+      <div class="why-icon">🔒</div>
+      <h3>Deploy where you need to</h3>
+      <p>Self-hosted and on-prem deployment for regulated industries. Statsig is cloud-only — a non-starter for FinTech, healthcare, and government procurement.</p>
+    </div>
+    <div class="why-card reveal reveal-delay-2">
+      <div class="why-icon">🧭</div>
+      <h3>A vendor with one focus.</h3>
+      <p>LaunchDarkly is independent and built around your roadmap. Statsig is now part of OpenAI. Their priorities have changed. Yours haven't.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-wrap reveal">
+  <div class="cta-glow-l"></div>
+  <div class="cta-glow-r"></div>
+  <h2>Ship faster.<br>Stay in control.</h2>
+  <p>Join Ally Financial, Paramount, GoPro, Hulu, and thousands of engineering teams running on LaunchDarkly.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn btn-primary btn-lg">Get a demo</a>
+    <a href="#" class="btn btn-outline btn-lg">Start building free</a>
+  </div>
+  <div class="cta-logos">
+    <span>Trusted by</span>
+    <span class="logo-pill">Ally Financial</span>
+    <span class="logo-pill">Paramount</span>
+    <span class="logo-pill">GoPro</span>
+    <span class="logo-pill">Hulu</span>
+    <span class="logo-pill">Volvo</span>
+  </div>
+</div>
+
+<footer>
+  <p>© 2026 LaunchDarkly, Inc. All rights reserved.</p>
+  <p>Comparison reflects publicly available information as of March 2026.</p>
+</footer>
+
+<script>
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in')}});
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+// ── STAT COUNTERS ──
+const statObserver = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && !e.target.dataset.counted){
+      e.target.dataset.counted='1';
+      const el = e.target;
+      const target = parseFloat(el.dataset.target);
+      const suffix = el.dataset.suffix||'';
+      const isDecimal = el.dataset.decimal==='true';
+      if(!target) return;
+      const dur=1400, steps=60;
+      let step=0;
+      const t=setInterval(()=>{
+        step++;
+        const pct=step/steps;
+        const eased=1-Math.pow(1-pct,3);
+        const val=target*eased;
+        el.textContent=(isDecimal?val.toFixed(2):Math.floor(val))+suffix;
+        if(step>=steps){el.textContent=(isDecimal?target.toFixed(2):target)+suffix;clearInterval(t)}
+      },dur/steps);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('[data-target]').forEach(el=>statObserver.observe(el));
+
+// ── TABS ──
+function switchTab(e,id){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  e.target.classList.add('active');
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ── TOGGLES ──
+const flags={
+  1:{name:'new-checkout-flow',pct:'25%',onMsg:'Live'},
+  2:{name:'ai-recommendations',pct:'100%',onMsg:'Live'},
+  3:{name:'legacy-payment-v2',pct:'0%',onMsg:'Live'}
+};
+function toggle(id){
+  const tog=document.getElementById('tog-'+id);
+  const st=document.getElementById('st-'+id);
+  const pct=document.getElementById('pct-'+id);
+  const isOn=tog.classList.contains('on');
+  tog.classList.toggle('on',!isOn);
+  tog.classList.toggle('off',isOn);
+  if(isOn){
+    st.textContent='Off';st.className='flag-status off';
+    pct.textContent='0%';
+    addLog('red',flags[id].name+' — killed instantly, no redeploy');
+  } else {
+    st.textContent='Live';st.className='flag-status live';
+    pct.textContent=flags[id].pct;
+    addLog('green',flags[id].name+' — re-enabled');
+  }
+}
+function addLog(color,msg){
+  const log=document.getElementById('log');
+  const line=document.createElement('div');
+  line.className='log-line';
+  const now=new Date();
+  const t=now.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  line.innerHTML=`<div class="log-dot ${color}"></div><span class="log-time">${t}</span><span>${msg}</span>`;
+  log.prepend(line);
+  const lines=log.querySelectorAll('.log-line');
+  if(lines.length>3) lines[lines.length-1].remove();
+}
+</script>
+</body>
+</html>
